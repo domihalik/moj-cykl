@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mój cykl</title>
+<meta name="description" content="Prywatny kalendarz cyklu menstruacyjnego. Dane zostają tylko w twojej przeglądarce.">
+<meta name="theme-color" content="#7a1f3d">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6f7,#1a0e13);--card:light-dark(#fff,#26151c);--ink:light-dark(#2b1118,#f8e9ee);--mute:light-dark(#7d5a65,#c9a7b3);
+--band:#7a1f3d;--per:#d6335a;--perSoft:light-dark(#fde1e8,#4a1626);--fert:#1f8a7a;--fertSoft:light-dark(#dcf3ef,#123a35);--line:light-dark(#f0d6dd,#3d2430)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--fert);outline-offset:2px}
+header{background:var(--band);color:#fff;padding:22px max(16px,5vw) 70px}
+.wrap{max-width:980px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.01em}
+.lock{font-size:14px;opacity:.9;display:flex;align-items:center;gap:6px}
+.lock svg{width:14px;height:14px;fill:currentColor}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 28px;align-items:center;margin-top:22px}
+.ring{width:132px;height:132px}
+.ring text{fill:#fff;font-weight:800}
+h1{margin:0;font-size:clamp(28px,5vw,42px);line-height:1.08}
+.sub{margin:8px 0 0;opacity:.9;font-size:17px}
+main{max-width:980px;margin:-48px auto 0;padding:0 max(16px,5vw) 40px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start;grid-template-rows:auto 1fr;grid-template-areas:"cal day" "st day" "hist hist" "data data"}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 24px #7a1f3d14}
+h2{margin:0 0 12px;font-size:18px}
+.cal-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cal-h h2{margin:0;text-transform:capitalize}
+.nav{display:flex;gap:6px}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd{text-align:center;font-size:13px;color:var(--mute);padding:4px 0}
+.d{position:relative;aspect-ratio:1;min-height:40px;border:0;border-radius:12px;background:transparent;color:var(--ink);font-size:15px;display:grid;place-items:center}
+.d.out{opacity:.35}
+.d.per{background:var(--per);color:#fff;font-weight:700}
+.d.pred{background:repeating-linear-gradient(135deg,var(--perSoft) 0 6px,transparent 6px 10px);box-shadow:inset 0 0 0 2px var(--per)}
+.d.fert{background:var(--fertSoft)}
+.d.ov{box-shadow:inset 0 0 0 2px var(--fert)}
+.d.maybe{border:2px dashed var(--fert)}
+.d.lh::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--fert);box-shadow:0 0 0 2px var(--card)}
+.tog.lhb{margin-top:8px;border-color:var(--fert);color:var(--fert)}
+.tog.lhb.on{background:var(--fert);color:#fff}
+.how{margin-top:14px;font-size:14px}
+.how summary{cursor:pointer;font-weight:600;min-height:32px}
+.how ul{margin:6px 0 0;padding-left:18px;color:var(--mute)}
+.how li{margin-bottom:6px}
+.d.today{outline:2px solid var(--ink);outline-offset:-2px}
+.d.sel{box-shadow:0 0 0 3px var(--fert)}
+.d i{position:absolute;bottom:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor;opacity:.7}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--mute)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend b{width:14px;height:14px;border-radius:4px;display:inline-block}
+.cal{grid-area:cal}.day{grid-area:day}.st{grid-area:st}.wide{grid-area:hist}.data{grid-area:data}
+.day h2{text-transform:none}
+.tog{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--per);background:transparent;color:var(--per);font-weight:700}
+.tog.on{background:var(--per);color:#fff}
+.tog:disabled{opacity:.45;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{min-height:38px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:14px}
+.chip.on{background:var(--fert);border-color:var(--fert);color:#fff}
+.hint{font-size:14px;color:var(--mute);margin:10px 0 0}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{padding:12px;border-radius:14px;background:var(--bg)}
+.stat b{display:block;font-size:28px;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.hist{display:grid;gap:0}
+.hr{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.5em;gap:4px 12px;align-items:center;font-size:14px;padding:10px 0;border-top:1px solid var(--line)}
+.hr:first-child{border-top:0}
+.hr small{grid-column:2/-1;color:var(--mute);font-size:13px}
+.track{position:relative;height:14px}
+.bar{position:absolute;inset:0 auto 0 0;border-radius:7px;background:var(--line);overflow:hidden;display:flex}
+.bar i{background:var(--per)}
+.bar u{flex:1;background:repeating-linear-gradient(135deg,var(--perSoft) 0 4px,transparent 4px 7px)}
+.track b{position:absolute;top:-3px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:var(--fert)}
+.hr em{font-style:normal;text-align:right;font-weight:700}
+.avgl{position:absolute;top:-4px;bottom:-4px;border-left:2px dotted var(--mute)}
+.ins{margin-top:14px;padding:14px;border-radius:14px;background:var(--bg);font-size:14px}
+.ins h3{margin:0 0 8px;font-size:15px}
+.ins p{margin:0 0 8px}
+.ins p:last-child{margin:0}
+.ins .lbl{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-bottom:2px}
+.ins .src{font-size:12px;color:var(--mute)}
+@media(max-width:560px){.hr{grid-template-columns:minmax(0,1fr) 4.5em}.hr .track{grid-column:1/-1;grid-row:2}.hr small{grid-column:1/-1}}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
+.btn.danger{color:var(--per);border-color:var(--per)}
+.note{font-size:14px;color:var(--mute);margin:12px 0 0}
+.fbox{padding:14px;border-radius:14px;background:var(--fertSoft);margin-bottom:14px}
+.fbox p{margin:0 0 10px;font-size:15px}
+.btn.pri{background:var(--fert);border-color:var(--fert);color:#fff}
+[hidden]{display:none!important}
+#toast{position:fixed;left:50%;bottom:20px;z-index:20;width:max-content;max-width:calc(100% - 32px);transform:translate(-50%,20px);opacity:0;pointer-events:none;
+padding:12px 18px;border-radius:14px;background:var(--fert);color:#fff;font-weight:600;box-shadow:0 8px 24px #0004;transition:opacity .2s,transform .2s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.bad{background:var(--per)}
+.empty{padding:14px;border-radius:14px;background:var(--perSoft);font-size:15px;margin-bottom:12px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"cal" "day" "st" "hist" "data"}.hero{grid-template-columns:minmax(0,1fr)}.ring{width:112px;height:112px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo">Mój cykl</div>
+      <div class="lock"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 1 1 8 0v2h1v8H3V7h1zm2 0h4V5a2 2 0 1 0-4 0v2z"/></svg><span id="lockt">Wszystko zapisuje się tylko na tym komputerze ✓</span></div>
+    </div>
+    <div class="hero">
+      <svg class="ring" id="ring" viewBox="0 0 120 120" aria-hidden="true"></svg>
+      <div>
+        <h1 id="head">Zaznacz pierwszy dzień ostatniej miesiączki</h1>
+        <p class="sub" id="subhead">Kliknij dzień w kalendarzu, a potem „Miesiączka”.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <section class="card cal">
+    <div class="cal-h">
+      <h2 id="month"></h2>
+      <div class="nav">
+        <button class="ib" id="prev" aria-label="Poprzedni miesiąc">‹</button>
+        <button class="ib" id="todayb" aria-label="Dzisiaj" style="width:auto;padding:0 12px;font-size:14px">Dziś</button>
+        <button class="ib" id="next" aria-label="Następny miesiąc">›</button>
+      </div>
+    </div>
+    <div class="grid" id="wd"></div>
+    <div class="grid" id="days"></div>
+    <div class="legend">
+      <span><b style="background:var(--per)"></b>miesiączka</span>
+      <span><b style="background:repeating-linear-gradient(135deg,var(--perSoft) 0 3px,transparent 3px 5px);box-shadow:inset 0 0 0 2px var(--per)"></b>prognoza</span>
+      <span><b style="background:var(--fertSoft)"></b>najbardziej prawdopodobne dni płodne</span>
+      <span><b style="box-shadow:inset 0 0 0 2px var(--fert);border-radius:50%"></b>owulacja</span>
+      <span><b style="border:2px dashed var(--fert)"></b>możliwe dni płodne</span>
+      <span><b style="background:var(--fert);width:8px;height:8px;border-radius:50%;margin:3px"></b>test LH</span>
+    </div>
+  </section>
+
+    <section class="card day">
+      <h2 id="dayh"></h2>
+      <button class="tog" id="tog">Miesiączka</button>
+      <div class="chips" id="chips"></div>
+      <p class="hint" id="dayhint"></p>
+      <div class="ins" id="ins" hidden></div>
+    </section>
+
+    <section class="card st">
+      <h2>Twoje statystyki</h2>
+      <div class="stats">
+        <div class="stat" style="grid-column:1/-1"><b id="sc">–</b><span>średnia długość cyklu</span></div>
+      </div>
+      <p class="hint" id="conf"></p>
+      <details class="how">
+        <summary>Jak liczę dni płodne?</summary>
+        <ul>
+          <li><b>Okno płodne</b> to 5 dni przed owulacją i dzień owulacji, bo plemniki żyją do ok. 5 dni, a komórka jajowa ok. doby (Wilcox i in., <i>NEJM</i> 1995).</li>
+          <li><b>Owulacja</b> wypada średnio ok. 12 dni przed miesiączką: średnia faza po owulacji to 12,4 dnia w badaniu ~600 tys. cykli (Bull i in., <i>npj Digital Medicine</i> 2019). Jeśli zaznaczasz pozytywne testy LH, liczę twoją własną wartość.</li>
+          <li><b>Pozytywny test LH</b> oznacza owulację zwykle w ciągu ok. doby, więc w tym cyklu jest ważniejszy niż średnia.</li>
+          <li>Owulacja przesuwa się między cyklami nawet u osób z regularnym cyklem (Wilcox i in., <i>BMJ</i> 2000), dlatego oprócz <b>najbardziej prawdopodobnych</b> dni pokazuję szerszy zakres <b>możliwych</b> dni płodnych.</li>
+          <li>Cykle są <b>nieregularne</b>, gdy ich długość różni się o więcej niż 7 dni (FIGO 2018).</li>
+        </ul>
+      </details>
+    </section>
+
+  <section class="card wide">
+    <h2>Historia cykli</h2>
+    <div class="hist" id="hist"></div>
+  </section>
+
+  <section class="card data">
+    <h2>Twoje dane</h2>
+    <div class="fbox" id="fbox" hidden>
+      <p id="fstat"></p>
+      <div class="row">
+        <button class="btn pri" id="fnew">Zapisuj do pliku na komputerze</button>
+        <button class="btn" id="fopen">Otwórz istniejący plik</button>
+        <button class="btn" id="fre" hidden>Połącz ponownie z plikiem</button>
+        <button class="btn" id="foff" hidden>Odłącz plik</button>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn" id="exp">Pobierz kopię (plik)</button>
+      <label class="btn" id="impl" for="imp" style="display:inline-flex;align-items:center">Wczytaj kopię</label>
+      <input type="file" id="imp" accept="application/json,.json" hidden>
+      <button class="btn danger" id="wipe">Usuń wszystkie dane</button>
+    </div>
+    <p class="note" id="pnote">Aplikacja nie ma serwera ani konta. Nic nie jest wysyłane do internetu.</p>
+    <p class="note">Prognozy to tylko szacunek na podstawie twoich poprzednich cykli. Nie są metodą antykoncepcji ani poradą medyczną.</p>
+  </section>
+</main>
+
+<script>
+{
+const KEY = "moj-cykl-v1";
+const SYMPTOMS = ["skurcze", "ból głowy", "zmęczenie", "wahania nastroju", "trądzik", "wzdęcia", "tkliwe piersi", "obfite krwawienie"];
+const DEF = { cycle: 28, period: 5 };
+const DAY = 864e5;
+
+// ── daty (zawsze lokalne, bez UTC) ──
+const key = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const parse = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d) };
+const add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const diff = (a, b) => Math.round((b - a) / DAY);
+const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()) };
+const fmtDay = d => d.toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long" });
+const fmtShort = d => d.toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
+const dni = n => n === 1 ? "dzień" : "dni";
+
+// ── zapis tylko w localStorage ──
+let D = { days: {} };
+function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.days) D = j } catch {} }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(D)) } catch {}
+  if (FH && fileOK) { clearTimeout(wT); wT = setTimeout(writeFile, 250) }
+}
+
+// ── zapis do pliku na dysku (Chrome / Edge: File System Access API) ──
+// uchwyt do wybranego pliku trzymamy w IndexedDB, żeby pamiętać go między wizytami
+const FS = "showSaveFilePicker" in window;
+let FH = null, fileOK = false, wT = 0, lastW = null;
+const idb = (mode, fn) => new Promise((res, rej) => {
+  const r = indexedDB.open("moj-cykl", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("h");
+  r.onsuccess = () => { const tx = r.result.transaction("h", mode), q = fn(tx.objectStore("h")); tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error) };
+  r.onerror = () => rej(r.error);
+});
+// IndexedDB bywa niedostępne (np. dla plików otwieranych z dysku) – nigdy nie czekamy dłużej niż 1,5 s
+const within = (p, v) => Promise.race([p, new Promise(r => setTimeout(() => r(v), 1500))]);
+const getH = () => within(idb("readonly", s => s.get("plik")).catch(() => null), null);
+const setH = h => within(idb("readwrite", s => h ? s.put(h, "plik") : s.delete("plik")).catch(() => {}), null);
+const PICK = { suggestedName: "moj-cykl.json", startIn: "documents", types: [{ description: "Dane cyklu", accept: { "application/json": [".json"] } }] };
+
+// krótki komunikat na dole ekranu
+let toastT = 0;
+function toast(msg, bad) {
+  const t = $("toast"); t.textContent = msg; t.className = "on" + (bad ? " bad" : "");
+  clearTimeout(toastT); toastT = setTimeout(() => t.className = "", bad ? 9000 : 4500);
+}
+const why = e => e && e.name === "NotAllowedError" ? "przeglądarka nie dała zgody" : e && e.name === "SecurityError" ? "przeglądarka blokuje dostęp do plików na tej stronie" : (e && (e.message || e.name)) || "nieznany błąd";
+
+async function writeFile() {
+  try {
+    const w = await FH.createWritable();
+    await w.write(JSON.stringify(D, null, 1)); await w.close();
+    lastW = new Date(); fileUI(); return true;
+  } catch (e) {
+    console.error(e); fileOK = false; fileUI("Nie udało się zapisać pliku. Połącz się z nim ponownie.");
+    toast(`Nie udało się zapisać do pliku: ${why(e)}.`, true); return false;
+  }
+}
+function sanitize(j) {
+  if (!j || typeof j.days !== "object") throw new Error("zły plik");
+  const clean = {};
+  for (const [k, v] of Object.entries(j.days)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && typeof v === "object")
+    clean[k] = { p: v.p ? 1 : 0, l: v.l ? 1 : 0, s: Array.isArray(v.s) ? v.s.filter(x => SYMPTOMS.includes(x)) : [] };
+  const d = { days: clean }; Object.keys(clean).forEach(k => { const e = clean[k]; if (!e.p && !e.l && !e.s.length) delete clean[k] });
+  return d;
+}
+async function readFile() {
+  const txt = await (await FH.getFile()).text();
+  if (!txt.trim()) return false;           // pusty plik: zostawiamy dane z przeglądarki
+  D = sanitize(JSON.parse(txt));
+  try { localStorage.setItem(KEY, JSON.stringify(D)) } catch {}
+  return true;
+}
+async function connect(h, { load: doLoad, quiet }) {
+  FH = h; fileOK = true; await setH(h);
+  let had = false;
+  if (doLoad) {
+    try { had = await readFile() }
+    catch (e) { console.error(e); fileOK = false; FH = null; await setH(null); fileUI(); toast(`Tego pliku nie da się odczytać. Wybierz plik zapisany przez tę aplikację.`, true); return }
+    if (!had && !(await writeFile())) return;
+  } else if (!(await writeFile())) return;
+  fileUI(); render();
+  if (!quiet) toast(had ? `Wczytano dane z pliku ${h.name}. Zmiany zapisują się w nim automatycznie ✓` : `Połączono z plikiem ${h.name}. Zmiany zapisują się w nim automatycznie ✓`);
+}
+const LOCAL_TXT = "Wszystko zapisuje się tylko na tym komputerze ✓";
+function fileUI(err) {
+  if (!FS) {
+    $("fbox").hidden = false;
+    $("fstat").innerHTML = "Ta przeglądarka nie pozwala na automatyczny zapis do pliku. W <b>Brave</b> włączysz go tak: wpisz w pasku adresu <code>brave://flags/#file-system-access-api</code>, ustaw <b>Enabled</b> i uruchom przeglądarkę ponownie. Do tego czasu używaj przycisku „Pobierz kopię (plik)”.";
+    ["fnew", "fopen", "fre", "foff"].forEach(id => $(id).hidden = true);
+    $("lockt").textContent = LOCAL_TXT;
+    return;
+  }
+  $("fbox").hidden = false;
+  const name = FH ? FH.name : "";
+  $("fstat").textContent = err || (FH && fileOK
+    ? `Zapisuję automatycznie do pliku ${name}${lastW ? " · ostatni zapis " + lastW.toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }) : ""}.`
+    : FH ? `Plik ${name} czeka na ponowne połączenie.`
+    : "Wybierz plik na komputerze, a każda zmiana zapisze się w nim automatycznie. Dane będą bezpieczne nawet po wyczyszczeniu przeglądarki.");
+  $("fnew").hidden = !!FH; $("fopen").hidden = !!FH;
+  $("fre").hidden = !FH || fileOK; $("foff").hidden = !FH;
+  // przy zapisie do pliku kopie są zbędne: zostają tylko przyciski pliku
+  $("exp").hidden = true; $("impl").hidden = true;
+  // status w nagłówku
+  $("lockt").textContent = FH && !fileOK ? "Zapis do pliku wstrzymany · kliknij „Połącz ponownie” na dole" : LOCAL_TXT;
+}
+async function reconnect() {
+  if (!FH) return;
+  try {
+    const r = await FH.requestPermission({ mode: "readwrite" });
+    if (r === "granted") await connect(FH, { load: true });
+    else toast("Przeglądarka nie dała zgody na otwarcie pliku. Kliknij jeszcze raz i wybierz „Zezwól”.", true);
+  } catch (e) { console.error(e); toast(`Nie udało się połączyć z plikiem: ${why(e)}.`, true) }
+}
+
+// ── obliczenia ──
+function periods() {
+  // grupy kolejnych dni miesiączki (dopuszczalna 1 dzień przerwy)
+  const ks = Object.keys(D.days).filter(k => D.days[k].p).sort();
+  const out = [];
+  for (const k of ks) {
+    const d = parse(k), last = out[out.length - 1];
+    if (last && diff(last.end, d) <= 2) last.end = d; else out.push({ start: d, end: d });
+  }
+  return out;
+}
+/* Jak liczymy (na podstawie badań):
+   • Okno płodne = 5 dni przed owulacją + dzień owulacji (Wilcox i in., NEJM 1995).
+   • Owulacja ≈ długość fazy lutealnej przed miesiączką. Domyślnie 12 dni:
+     średnia 12,4 dnia z ~600 tys. cykli (Bull i in., npj Digital Medicine 2019).
+     Jeśli zaznaczasz pozytywne testy LH, uczymy się twojej własnej fazy lutealnej.
+   • Owulacja następuje zwykle w ciągu ~1 dnia po pozytywnym teście LH.
+   • Owulacja przesuwa się między cyklami (Wilcox i in., BMJ 2000), więc oprócz
+     najbardziej prawdopodobnych dni pokazujemy zakres możliwych dni płodnych,
+     szerszy, gdy twoje cykle różnią się długością.
+   • Cykle uznajemy za nieregularne, gdy różnią się o więcej niż 7 dni (FIGO 2018). */
+const LUTEAL = 12;
+const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+function model() {
+  const ps = periods();
+  const lens = [];
+  for (let i = 1; i < ps.length; i++) { const l = diff(ps[i - 1].start, ps[i].start); if (l >= 15 && l <= 60) lens.push(l) }
+  const recent = lens.slice(-6);
+  const cycle = recent.length ? Math.round(avg(recent)) : DEF.cycle;
+  const period = DEF.period;   // stała długość prognozowanej miesiączki: 5 dni
+  // zakres zmienności: z ostatnich cykli, a przy małej liczbie danych ostrożnie ±3 dni
+  const lo = recent.length >= 3 ? cycle - Math.min(...recent) : 3;
+  const hi = recent.length >= 3 ? Math.max(...recent) - cycle : 3;
+  const irregular = recent.length >= 3 && Math.max(...recent) - Math.min(...recent) > 7;
+  // pozytywne testy LH: owulacja = dzień po teście
+  const lhs = Object.keys(D.days).filter(k => D.days[k].l).sort().map(parse);
+  const lut = [];
+  for (let i = 0; i + 1 < ps.length; i++) {
+    const L = lhs.filter(d => d >= ps[i].start && d < ps[i + 1].start).pop();
+    if (L) { const v = diff(add(L, 1), ps[i + 1].start); if (v >= 7 && v <= 17) lut.push(v) }
+  }
+  const luteal = lut.length ? Math.round(avg(lut.slice(-6))) : LUTEAL;
+  const pred = [], fert = [], maybe = [], ov = [], wins = [];
+  let ovNow = null;
+  if (ps.length) {
+    const lastStart = ps[ps.length - 1].start;
+    const lhNow = lhs.filter(d => d >= lastStart).pop();
+    if (lhNow) ovNow = add(lhNow, 1);
+    const next = ovNow ? add(ovNow, luteal) : add(lastStart, cycle);
+    for (let c = 0; c < 4; c++) {
+      const st = add(next, c * cycle);
+      for (let i = 0; i < period; i++) pred.push(key(add(st, i)));
+      const known = c === 0 && ovNow;
+      const o = known ? ovNow : add(st, -luteal);
+      ov.push(key(o));
+      for (let i = -5; i <= 0; i++) fert.push(key(add(o, i)));
+      const w = { from: add(o, -5), to: o, ov: o, pfrom: add(o, -5), pto: o, known: !!known };
+      if (!known) {
+        w.pfrom = add(o, -5 - lo); w.pto = add(o, hi);
+        for (let d = w.pfrom; d <= w.pto; d = add(d, 1)) maybe.push(key(d));
+      }
+      wins.push(w);
+    }
+  }
+  const starts = ps.map(p => p.start);
+  if (ps.length) { const nx = parse([...new Set(pred)][0]); for (let c = 0; c < 4; c++) { const s = add(nx, c * cycle); if (s > today()) starts.push(s) } }
+  return { ps, lens, recent, cycle, period, lo, hi, irregular, luteal, lutLearned: lut.length, ovNow, lhs, starts,
+    pred: new Set(pred), fert: new Set(fert), maybe: new Set(maybe), ov: new Set(ov), wins, hasLens: recent.length > 0 };
+}
+
+// ── faza cyklu i wzorce objawów ──
+// Ogólne informacje: typowe odczucia w fazach cyklu (m.in. ACOG: bolesne miesiączkowanie, PMS).
+const PHASES = {
+  men: ["miesiączka", "Poziom estrogenu i progesteronu jest teraz najniższy. Często pojawiają się skurcze podbrzusza, ból pleców, zmęczenie i mniej energii, zwłaszcza w pierwszych 1–2 dniach. Ulgę może przynieść ciepło na brzuch i lekki ruch."],
+  fol: ["faza folikularna", "Po miesiączce rośnie poziom estrogenu. Wiele kobiet ma wtedy więcej energii, lepszy nastrój i łatwiej się skupia. Zwykle to najspokojniejsza część cyklu pod względem objawów."],
+  ov:  ["okolice owulacji", "Możesz zauważyć więcej przejrzystego, rozciągliwego śluzu i większą ochotę na seks. Niektóre kobiety czują krótki, jednostronny ból w podbrzuszu, tzw. ból owulacyjny."],
+  lut: ["faza lutealna", "Po owulacji rośnie progesteron, a temperatura ciała lekko się podnosi. Możesz być bardziej senna i mieć większy apetyt."],
+  pms: ["przed miesiączką", "W ostatnim tygodniu przed miesiączką wiele kobiet ma objawy napięcia przedmiesiączkowego (PMS): tkliwe piersi, wzdęcia, wahania nastroju, drażliwość, ból głowy, trądzik, ochotę na słodkie. Jeśli mocno utrudniają ci życie, warto porozmawiać z lekarzem."]
+};
+// położenie dnia w cyklu: dzień cyklu, dni do następnej miesiączki, faza
+function where(M, d) {
+  const i = M.starts.findLastIndex(s => s <= d);
+  if (i < 0) return null;
+  const start = M.starts[i], next = M.starts[i + 1] || add(start, M.cycle);
+  const cd = diff(start, d) + 1, toNext = diff(d, next);
+  const real = M.ps[i];   // prawdziwa miesiączka (nie prognoza)
+  const perEnd = real ? diff(real.start, real.end) + 1 : M.period;
+  const lh = M.lhs.filter(x => x >= start && x < next).pop();
+  const ov = lh ? add(lh, 1) : add(next, -M.luteal), dOv = diff(ov, d);
+  const ph = cd <= perEnd ? "men" : dOv >= -3 && dOv <= 1 ? "ov" : dOv < 0 ? "fol" : toNext <= 7 ? "pms" : "lut";
+  return { cd, toNext, ph, fert: dOv >= -5 && dOv <= 0 };
+}
+// twoje objawy z poprzednich, zakończonych cykli w podobnym momencie cyklu (±1 dzień)
+function patterns(M, w) {
+  const cnt = {}; let n = 0;
+  for (let i = 0; i + 1 < M.ps.length; i++) {
+    const s = M.ps[i].start, e = M.ps[i + 1].start, len = diff(s, e);
+    if (len < 15 || len > 60) continue;
+    const ks = Object.keys(D.days).filter(k => { const d = parse(k); return d >= s && d < e && D.days[k].s && D.days[k].s.length });
+    if (!ks.length) continue;   // cykl bez zapisanych objawów nic nie mówi
+    n++;
+    const got = new Set();
+    for (const k of ks) {
+      const d = parse(k);
+      // pod koniec cyklu porównujemy dni przed miesiączką, wcześniej dzień cyklu
+      const near = w.ph === "pms" || w.ph === "lut" ? Math.abs(diff(d, e) - w.toNext) <= 1 : Math.abs(diff(s, d) + 1 - w.cd) <= 1;
+      if (near) D.days[k].s.forEach(x => got.add(x));
+    }
+    got.forEach(x => cnt[x] = (cnt[x] || 0) + 1);
+  }
+  const top = Object.entries(cnt).filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]);
+  return { n, top };
+}
+
+// ── widok ──
+const $ = id => document.getElementById(id);
+let view = today(); view = new Date(view.getFullYear(), view.getMonth(), 1);
+let sel = today();
+
+$("wd").innerHTML = ["Pn", "Wt", "Śr", "Cz", "Pt", "So", "Nd"].map(d => `<div class="wd">${d}</div>`).join("");
+$("chips").innerHTML = SYMPTOMS.map(s => `<button class="chip" data-s="${s}">${s}</button>`).join("") + `<button class="chip" id="lh">pozytywny test LH</button>`;
+
+function render() {
+  const M = model(), t = today(), tk = key(t);
+  // nagłówek
+  if (!M.ps.length) {
+    $("head").textContent = "Zaznacz pierwszy dzień ostatniej miesiączki";
+    $("subhead").textContent = "Kliknij dzień w kalendarzu, a potem „Miesiączka”. Im więcej cykli zaznaczysz, tym lepsza prognoza.";
+    ring(0, M.cycle, "–");
+  } else {
+    const last = M.ps[M.ps.length - 1];
+    const dayN = diff(last.start, t) + 1;
+    const nextK = [...M.pred][0], next = parse(nextK), until = diff(t, next);
+    const inPeriod = diff(last.end, t) <= 0 && dayN >= 1;
+    $("head").textContent = inPeriod ? `${dayN}. dzień miesiączki` : until > 0 ? `Miesiączka za ok. ${until} ${dni(until)}` : until === 0 ? "Miesiączka spodziewana dziś" : `Miesiączka spóźnia się o ${-until} ${dni(-until)}`;
+    const w = M.wins.find(x => x.to >= t);
+    const fw = w ? (w.from <= t ? `dziś dni płodne (do ok. ${fmtShort(w.to)})` : `dni płodne ok. ${fmtShort(w.from)}–${fmtShort(w.to)}`) : "";
+    $("subhead").textContent = `Dzień cyklu: ${dayN} · następna miesiączka ok. ${fmtShort(next)}` + (fw ? " · " + fw : "") + (M.hasLens ? "" : " · na razie zakładam cykl 28 dni");
+    ring(Math.min(dayN, M.cycle), M.cycle, dayN);
+  }
+  // kalendarz
+  $("month").textContent = view.toLocaleDateString("pl-PL", { month: "long", year: "numeric" });
+  const first = add(view, -((view.getDay() + 6) % 7));
+  let html = "";
+  for (let i = 0; i < 42; i++) {
+    const d = add(first, i), k = key(d), e = D.days[k] || {};
+    const c = ["d"];
+    if (d.getMonth() !== view.getMonth()) c.push("out");
+    if (e.p) c.push("per"); else if (M.pred.has(k) && d >= t) c.push("pred"); else if (M.fert.has(k)) c.push("fert"); else if (M.maybe.has(k)) c.push("maybe");
+    if (M.ov.has(k) && !e.p) c.push("ov");
+    if (e.l) c.push("lh");
+    if (k === tk) c.push("today");
+    if (k === key(sel)) c.push("sel");
+    const lab = d.toLocaleDateString("pl-PL", { day: "numeric", month: "long" }) + (e.p ? ", miesiączka" : "") + (e.l ? ", pozytywny test LH" : "") + (e.s && e.s.length ? ", objawy: " + e.s.join(", ") : "");
+    html += `<button class="${c.join(" ")}" data-k="${k}" aria-label="${lab}">${d.getDate()}${e.s && e.s.length ? "<i></i>" : ""}</button>`;
+  }
+  $("days").innerHTML = html;
+  // panel dnia
+  const sk = key(sel), se = D.days[sk] || {}, future = sel > t;
+  $("dayh").textContent = fmtDay(sel).replace(/^./, c => c.toUpperCase());
+  $("tog").classList.toggle("on", !!se.p);
+  $("tog").textContent = se.p ? "Miesiączka ✓" : "Miesiączka";
+  $("tog").disabled = future;
+  $("lh").classList.toggle("on", !!se.l);
+  $("lh").disabled = future;
+  [...$("chips").children].filter(b => b.id !== "lh").forEach(b => { b.classList.toggle("on", !!(se.s && se.s.includes(b.dataset.s))); b.disabled = future });
+  $("dayhint").textContent = (M.pred.has(sk) && future ? "Prognozowany dzień miesiączki. " : M.ov.has(sk) ? (M.ovNow && key(M.ovNow) === sk ? "Owulacja (dzień po pozytywnym teście LH). " : "Najbardziej prawdopodobny dzień owulacji. ") : M.fert.has(sk) ? "Najbardziej prawdopodobny dzień płodny. " : M.maybe.has(sk) ? "Możliwy dzień płodny: zależy od tego, kiedy w tym cyklu wypadnie owulacja. " : "")
+    + (future ? "Przyszłych dni nie da się zaznaczyć." : "Zaznacz miesiączkę, test owulacyjny i objawy z tego dnia.");
+  // statystyki
+  $("sc").textContent = M.hasLens ? `${M.cycle} ${dni(M.cycle)}` : "–";
+  $("conf").textContent = !M.ps.length ? "" :
+    (M.recent.length < 3 ? `Prognoza na podstawie ${M.recent.length ? M.recent.length + " " + (M.recent.length === 1 ? "cyklu" : "cykli") : "domyślnego cyklu 28 dni"}: na razie mało danych, dlatego zakres możliwych dni płodnych jest szeroki.`
+      : `Prognoza na podstawie ${M.recent.length} ostatnich cykli (${Math.min(...M.recent)}–${Math.max(...M.recent)} dni)` + (M.irregular ? ": cykle nieregularne, więc prognoza jest mniej pewna." : ": cykle regularne."))
+    + ` Owulację liczę ${M.luteal} dni przed miesiączką` + (M.lutLearned ? ` (z twoich testów LH: ${M.lutLearned}).` : " (średnia z badań).");
+  $("hist").innerHTML = history(M, t);
+  // jak możesz się czuć w wybranym dniu
+  const w = where(M, sel);
+  $("ins").hidden = !w;
+  if (w) {
+    const P = PHASES[w.ph], pt = patterns(M, w);
+    const mine = pt.top.length
+      ? `W poprzednich cyklach mniej więcej w tym momencie miewałaś: ${pt.top.map(([s, c]) => `<b>${s}</b> (${c} z ${pt.n})`).join(", ")}.`
+      : pt.n >= 2 ? "W poprzednich cyklach w tym momencie nie powtarzały się u ciebie żadne objawy."
+      : "Zaznaczaj objawy, a po 2 cyklach pokażę, co się u ciebie powtarza w tym momencie cyklu.";
+    $("ins").innerHTML = `<h3>${w.cd}. dzień cyklu · ${P[0]}${w.fert && w.ph !== "men" ? " · dni płodne" : ""}${sel > t ? " (prognoza)" : ""}</h3>
+      <p><span class="lbl">U ciebie</span>${mine}</p>
+      <p><span class="lbl">Często w tej fazie</span>${P[1]}</p>
+      <p class="src">Ogólne informacje medyczne (m.in. ACOG). Każdy organizm jest inny, a antykoncepcja hormonalna zmienia ten rytm.</p>`;
+  }
+}
+
+// historia: wszystkie cykle od najnowszego (do 12)
+function history(M, t) {
+  if (!M.ps.length) return `<p class="hint">Tu pojawi się historia twoich cykli.</p>`;
+  const cur = diff(M.ps[M.ps.length - 1].start, t) + 1;
+  const max = Math.max(35, M.cycle, cur, ...M.lens.filter(l => l <= 60));
+  const pc = v => (Math.min(v, max) / max * 100).toFixed(1) + "%";
+  const out = [];
+  for (let i = M.ps.length - 1; i >= 0 && out.length < 12; i--) {
+    const p = M.ps[i], nx = M.ps[i + 1], pl = diff(p.start, p.end) + 1;
+    const len = nx ? diff(p.start, nx.start) : null, end = nx ? add(nx.start, -1) : null;
+    const lh = M.lhs.filter(x => x >= p.start && (!nx || x < nx.start)).pop();
+    const ovd = lh ? diff(p.start, lh) + 2 : null;   // owulacja = dzień po teście
+    // objawy w tym cyklu
+    const cnt = {};
+    for (const k in D.days) { const d = parse(k); if (d >= p.start && (!nx || d < nx.start)) (D.days[k].s || []).forEach(s => cnt[s] = (cnt[s] || 0) + 1) }
+    const sy = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s, c]) => c > 1 ? `${s} ×${c}` : s);
+    const full = len || M.cycle, el = len || cur;
+    const bar = `<div class="bar" style="width:${pc(full)}"><i style="width:${(pl / full * 100).toFixed(1)}%"></i><span style="width:${(Math.max(0, Math.min(el, full) - pl) / full * 100).toFixed(1)}%"></span>${len ? "" : "<u></u>"}</div>`;
+    const info = [];
+    if (ovd) info.push(`owulacja ok. ${ovd}. dnia (test LH)`);
+    if (sy.length) info.push(sy.join(", "));
+    if (!len) info.push(`prognoza: ok. ${M.cycle} dni`);
+    out.push(`<div class="hr"><span>${fmtShort(p.start)} – ${end ? fmtShort(end) : "teraz"}</span>
+      <div class="track">${bar}${ovd ? `<b style="left:${pc(ovd - .5)}" title="owulacja"></b>` : ""}${M.hasLens ? `<span class="avgl" style="left:${pc(M.cycle)}" title="średnia"></span>` : ""}</div>
+      <em>${len ? `${len} dni` : `dzień ${cur}`}</em><small>${info.join(" · ")}</small></div>`);
+  }
+  return out.join("") + (M.hasLens ? `<p class="hint">Kropkowana linia: twoja średnia (${M.cycle} dni). Kreskowane: prognoza do końca obecnego cyklu.</p>` : "");
+}
+
+function ring(v, max, label) {
+  const r = 50, C = 2 * Math.PI * r, f = max ? v / max : 0;
+  $("ring").innerHTML = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="#ffffff33" stroke-width="12"/>
+    <circle cx="60" cy="60" r="${r}" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/>
+    <text x="60" y="62" text-anchor="middle" font-size="34">${label}</text>
+    <text x="60" y="84" text-anchor="middle" font-size="12" font-weight="400">dzień cyklu</text>`;
+}
+
+// ── zdarzenia ──
+$("days").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; sel = parse(b.dataset.k); if (sel.getMonth() !== view.getMonth()) view = new Date(sel.getFullYear(), sel.getMonth(), 1); render() };
+$("prev").onclick = () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render() };
+$("next").onclick = () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render() };
+$("todayb").onclick = () => { sel = today(); view = new Date(sel.getFullYear(), sel.getMonth(), 1); render() };
+function entry(k) { return D.days[k] || (D.days[k] = {}) }
+function tidy(k) { const e = D.days[k]; if (e && !e.p && !e.l && !(e.s && e.s.length)) delete D.days[k] }
+$("tog").onclick = () => { const k = key(sel), e = entry(k); e.p = e.p ? 0 : 1; tidy(k); save(); render() };
+$("lh").onclick = () => { const k = key(sel), e = entry(k); e.l = e.l ? 0 : 1; tidy(k); save(); render() };
+$("chips").onclick = ev => {
+  const b = ev.target.closest(".chip"); if (!b || b.id === "lh") return;
+  const k = key(sel), e = entry(k), s = new Set(e.s || []);
+  s.has(b.dataset.s) ? s.delete(b.dataset.s) : s.add(b.dataset.s);
+  e.s = [...s]; tidy(k); save(); render();
+};
+$("exp").onclick = () => {
+  const blob = new Blob([JSON.stringify(D, null, 1)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `moj-cykl-kopia-${key(today())}.json`;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$("imp").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const d = sanitize(JSON.parse(await f.text()));
+    if (!confirm("Wczytać kopię? Obecne dane zostaną zastąpione.")) return;
+    D = d; save(); render();
+  } catch { alert("To nie wygląda na plik z kopią z tej aplikacji.") }
+};
+$("wipe").onclick = () => {
+  if (!confirm("Na pewno usunąć wszystkie wpisy z tej przeglądarki? Tego nie da się cofnąć.")) return;
+  D = { days: {} }; try { localStorage.removeItem(KEY) } catch {} save(); render();
+};
+
+// przyciski pliku
+$("fnew").onclick = async () => {
+  try { const h = await showSaveFilePicker(PICK); await connect(h, { load: false }) }
+  catch (e) { if (e.name === "AbortError") toast("Anulowano wybór pliku."); else { console.error(e); toast(`Nie udało się utworzyć pliku: ${why(e)}.`, true) } }
+};
+$("fopen").onclick = async () => {
+  try {
+    const [h] = await showOpenFilePicker({ types: PICK.types, startIn: "documents" });
+    if (Object.keys(D.days).length && !confirm(`Wczytać dane z pliku ${h.name}? Dane z tej przeglądarki zostaną nimi zastąpione.`)) return;
+    if ((await h.requestPermission({ mode: "readwrite" })) !== "granted") { toast("Przeglądarka nie dała zgody na zapis w tym pliku.", true); return }
+    await connect(h, { load: true });
+  } catch (e) { if (e.name === "AbortError") toast("Anulowano wybór pliku."); else { console.error(e); toast(`Nie udało się otworzyć pliku: ${why(e)}.`, true) } }
+};
+$("fre").onclick = reconnect;
+$("foff").onclick = async () => {
+  if (!confirm("Odłączyć plik? Dane zostaną w pliku i w tej przeglądarce, ale nowe zmiany nie będą już zapisywane do pliku.")) return;
+  FH = null; fileOK = false; await setH(null); fileUI(); toast("Odłączono plik. Dane zostały w pliku i w przeglądarce.");
+};
+
+load(); render();
+// przy starcie: jeśli plik był wybrany wcześniej, wczytaj go (albo poproś o zgodę jednym kliknięciem)
+fileUI();   // przyciski pliku widoczne od razu
+(async () => {
+  if (!FS) return;
+  const h = await getH();
+  if (h) {
+    FH = h;
+    try { if (await h.queryPermission({ mode: "readwrite" }) === "granted") { await connect(h, { load: true, quiet: true }); return } } catch {}
+  }
+  fileUI();
+})();
+}
+</script>
+</body>
+</html>
