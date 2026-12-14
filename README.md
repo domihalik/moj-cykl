@@ -2,6 +2,8 @@
 
 Prywatny kalendarz cyklu menstruacyjnego, który **nie wysyła twoich danych nigdzie**.
 
+**Wersja online: [mojcykl.vercel.app](https://mojcykl.vercel.app)**
+
 - Nie ma serwera, konta, analityki ani zewnętrznych skryptów czy fontów.
 - Wpisy zapisują się tylko na twoim urządzeniu: w przeglądarce (localStorage) albo w wybranym przez ciebie pliku.
 - W Chrome i Edge możesz wskazać plik na dysku (np. `Dokumenty/moj-cykl.json`), a każda zmiana zapisze się w nim automatycznie. W Brave trzeba najpierw włączyć `brave://flags/#file-system-access-api`. W innych przeglądarkach możesz pobrać kopię danych do pliku i ją wczytać.
@@ -27,6 +29,6 @@ Prywatny kalendarz cyklu menstruacyjnego, który **nie wysyła twoich danych nig
 
 ## Uruchomienie
 
-Otwórz `index.html` w przeglądarce albo wejdź na wersję opublikowaną na Vercelu. Nie trzeba niczego instalować.
+Wejdź na [mojcykl.vercel.app](https://mojcykl.vercel.app) albo otwórz `index.html` w przeglądarce. Nie trzeba niczego instalować.
 
 Projekt na zadanie domowe z kursu Product Lab AI.
